@@ -178,9 +178,9 @@ bool ReplayFile::open(const wchar_t *path, char *err) {
             return false;
         }
 
-        u16 frameCount = m_aidRecords[aid].finishTime;
-        racePacket.timeToIndex = new u16[frameCount];
-        if (!read(handle, racePacket.timeToIndex, frameCount * sizeof(u16),
+        u16 timeToIdxLen = racePacket.info.timeToIdxLen;
+        racePacket.timeToIndex = new u16[timeToIdxLen];
+        if (!read(handle, racePacket.timeToIndex, timeToIdxLen * sizeof(u16),
                     "RacePacket.timeToIndex", err)) {
             return false;
         }
@@ -219,14 +219,13 @@ const u8 *ReplayFile::racePacket(u8 aid, u16 time, u32 &size) const {
         return nullptr;
     }
 
-    u16 aidFinishTime = m_aidRecords[aid].finishTime;
-    if (time >= aidFinishTime) {
-        SP_LOG("Passed in time (%d) for aid (%d) is larger than their finishTime %d", time, aid,
-                aidFinishTime);
+    auto &packets = m_racePackets[aid];
+    if (time >= packets.info.timeToIdxLen) {
+        SP_LOG("Passed in time %d for aid %d is past their last packet (timeToIdxLen %d)", time,
+                aid, packets.info.timeToIdxLen);
         return nullptr;
     }
 
-    auto &packets = m_racePackets[aid];
     u16 i = packets.timeToIndex[time];
     u16 packetCount = packets.info.racePacketCount;
     if (i >= packetCount) {

@@ -52,13 +52,14 @@ void RaceHandler::exportAsRacer() {
     auto *netManager = NetManager::Instance();
     auto *raceManager = System::RaceManager::Instance();
 
-    // Set if we've started the countdown or not in the outgoing records.
+    // We've at least started the countdown if we're past the intro camera.
+    bool startedCountdown = raceManager->raceState() != System::RaceManager::RaceState::IntroCamera;
     for (u8 aid = 0; aid < MAX_PLAYER_COUNT; aid++) {
         if (!netManager->canSendToAid(aid)) {
             continue;
         }
         netManager->lastSentRaceBuffer(aid)->raceInfo()->record()->startedCountdown =
-                raceManager->isRaceOngoing();
+                startedCountdown;
     }
 }
 

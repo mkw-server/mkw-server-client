@@ -411,12 +411,14 @@ void NetManager::applyRacePacket(u8 aid, u8 *packet, u32 size) {
         return;
     }
 
-    // If the aid has started the countdown, mark when we received their packet.
     auto *raceManager = MKWServer::RaceManager::Instance();
     auto *sysRaceManager = System::RaceManager::Instance();
+    if (!raceManager || !sysRaceManager) {
+        return;
+    }
 
-    if (raceManager && sysRaceManager && sysRaceManager->isRaceOngoing() &&
-            aidRaceInfo->startedCountdown) {
+    // Only mark aids that are on or past the countdown.
+    if (sysRaceManager->isRaceOngoing()) {
         raceManager->markApplied(aid, aidRaceInfo->timeSinceCountdown);
     }
 }

@@ -54,18 +54,19 @@ public:
         m_canCountdownStart = true;
     }
 
+    RaceState raceState() const {
+        return m_state;
+    }
+
     bool isRaceOngoing() const {
         switch (m_state) {
         case RaceState::Countdown:
         case RaceState::Racing:
+        case RaceState::Finishing:
             return true;
         default:
             return false;
         }
-    }
-
-    bool isRaceFinished() const {
-        return m_state == RaceState::Finished;
     }
 
     static RaceManager *Instance() {

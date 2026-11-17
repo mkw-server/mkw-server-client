@@ -76,6 +76,9 @@ void PadProxy::setInputStateFromReplayFile(u16 time) {
     }
 
     auto frame = replay->raceFrame(g_playerIdToReplay, time);
+    if (!frame) {
+        return;
+    }
 
     auto inputs = frame->inputs;
     auto &inputState = m_currentRaceInputState;

@@ -92,10 +92,13 @@ struct AidRecvInfo {
 struct __attribute__((packed)) RacePacketInfo {
     u32 totalSize;
 
+    // Length of timeToIdx
+    u16 timeToIdxLen;
+
     // Number of race packets sent by a given aid.
     u16 racePacketCount;
 };
-static_assert(sizeof(RacePacketInfo) == 0x6);
+static_assert(sizeof(RacePacketInfo) == 0x8);
 
 struct RacePackets {
     RacePacketInfo info = {};

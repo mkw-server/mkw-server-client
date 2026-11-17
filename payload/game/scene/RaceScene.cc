@@ -42,8 +42,8 @@ void RaceScene::calcRaceManager() {
         raceManager->updateRaceStarted(sysRaceManager->introTimer() - 1);
     }
 
-    if (sysRaceManager->isRaceFinished()) {
-        raceManager->updateRaceFinished(sysRaceManager->countdownTimer() - 1);
+    if (sysRaceManager->raceState() == System::RaceManager::RaceState::Finished) {
+        raceManager->updateRaceFinished(sysRaceManager->countdownTimer());
     }
 }
 
@@ -117,7 +117,11 @@ void RaceScene::checkForReplayDesyncs() {
         return;
     }
 
-    auto *frame = replay->raceFrame(g_playerIdToReplay, time);
+    auto frame = replay->raceFrame(g_playerIdToReplay, time);
+    if (!frame) {
+        return;
+    }
+
     auto *pad = System::InputManager::Instance()->playerProxy(g_localPlayerIdToReplay);
     u16 inputs = pad->currentRaceInputState().inputBitfield();
     if (inputs != frame->inputs) {
