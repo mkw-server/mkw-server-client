@@ -116,6 +116,7 @@ void OnPayloadReceived(NHTTPError result, NHTTPResponseHandle response, void * /
 
     if (result != NHTTP_ERROR_NONE) {
         SP_LOG("NHTTP Error: %d", result);
+        setAuthError(-20112);
         return;
     }
 

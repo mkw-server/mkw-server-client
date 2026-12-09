@@ -5,6 +5,7 @@
 #include <revolutionex/nhttp.h>
 
 void setAuthError(s32 error);
+s32 DWCi_Auth_GetErrorCode();
 
 typedef struct {
     u8 _0000[0x59e0 - 0x0000];

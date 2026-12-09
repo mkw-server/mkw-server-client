@@ -154,6 +154,12 @@ public:
     // additional logic for replays.
     void applyRacePacket(u8 aid, u8 *packet, u32 size);
 
+    // 0x80656920
+    // This is called by an NWC24 function to tell the game that it has
+    // disconnected, trying to call this at the wrong time appears to make the
+    // game hang
+    void setDisconnectInfo(DisconnectType, s32);
+
 private:
     // 0x80659fa4
     FriendJoinableStatus getFriendJoinableStatus(u32 friendId);
