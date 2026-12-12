@@ -30,6 +30,6 @@ The Error module centralizes error state and error codes.
 
 Functions are prepended with either `DWC_` or `DWCi_`. The `i` in `DWCi_` stands for 'internal'.
 
-`DWCContext->state` keeps track of an client's *online* state. While there are 7 different states in total, the ones that matter for the purposes of MKW-Server are `DWC_STATE_MATCH_MAKING` and `DWC_STATE_CONNECTED_TO_PEERS`.
+`DWCContext->state` keeps track of an client's *online* state. While there are 7 different states in total, the ones that matter for the purposes of mkw-server are `DWC_STATE_MATCH_MAKING` and `DWC_STATE_CONNECTED_TO_PEERS`.
 
 `DWC_STATE_MATCH_MAKING` is when a player is looking for other players but isn't connected to any. This includes searching for players in a WorldWide, but haven't found anyone yet, or hosting a private room that no one has joined yet.

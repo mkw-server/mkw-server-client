@@ -1,6 +1,6 @@
-# MKW-Server Client
+# mkw-server-client
 
-MKW-Server Client is the client-side component of MKW-Server. It is a fork of [MKW-SP](https://mkw-sp.com), an open-source mod for Mario Kart Wii, with most of its original features stripped out and replaced with MKW-Server-specific code.
+mkw-server-client is the client-side component of mkw-server. It is a fork of [MKW-SP](https://mkw-sp.com), an open-source mod for Mario Kart Wii, with most of its original features stripped out and replaced with mkw-server specific code.
 
 ## Building
 
