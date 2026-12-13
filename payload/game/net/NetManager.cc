@@ -6,6 +6,7 @@
 
 #include <sp/net/mkw_server/MKWServer.hh>
 #include <sp/net/mkw_server/race_verification/ReplayFile.hh>
+#include <sp/net/mkw_server/race_verification/ReplayRacePacketRecords.hh>
 
 extern "C" {
 #include <revolution.h>
@@ -425,6 +426,66 @@ void NetManager::applyRacePacket(u8 aid, u8 *packet, u32 size) {
     if (sysRaceManager->isRaceOngoing()) {
         raceManager->markApplied(aid, aidRaceInfo->timeSinceCountdown);
     }
+}
+
+void NetManager::applyReplayRecord(u8 aid, u8 recordIdx, void *record, u32 size) {
+    auto *holder = m_recvRacePackets[m_lastRecvIdx[aid][recordIdx] ^ 1][aid]->holder(recordIdx);
+    holder->reset();
+    holder->copy(record, size);
+    m_lastRecvIdx[aid][recordIdx] ^= 1;
+}
+
+void NetManager::applyReplayRacePacket(u8 aid, u8 *packet, u32 len) {
+    if (!packet) {
+        SP_LOG("aid %d packet is null", aid);
+        return;
+    }
+    if (len < sizeof(MKWServer::ReplayRacePacketHeader)) {
+        SP_LOG("aid %d packet too small (%d)", aid, len);
+        return;
+    }
+
+    auto &aidRecord = MKWServer::ReplayFile::Instance()->aidRecord(aid);
+    if (aidRecord.aid == 0xff) { // Aid doesn't exist
+        SP_LOG("aid %d doesn't have aidRecord()", aid);
+        return;
+    }
+    u8 localPlayerCount = aidRecord.localPlayerCount;
+
+    MKWServer::ReplayRacePacketHeader header;
+    memcpy(&header, packet, sizeof(MKWServer::ReplayRacePacketHeader));
+    u32 calcLen = MKWServer::FixedLen(localPlayerCount) + header.eventLength;
+    if (calcLen != len) {
+        SP_LOG("aid %d packet len mismatch (calcLen %d != len %d)", aid, calcLen, len);
+        return;
+    }
+
+    u8 *currentRecord = packet + sizeof(MKWServer::ReplayRacePacketHeader);
+    MKWServer::ReplayRaceInfo replayRaceInfo;
+    memcpy(&replayRaceInfo, currentRecord, sizeof(MKWServer::ReplayRaceInfo));
+
+    RaceInfoRecord raceInfo{};
+    raceInfo.timeSinceCountdown = replayRaceInfo.time;
+
+    applyReplayRecord(aid, static_cast<u8>(RecordType::RaceInfo), &raceInfo, sizeof(raceInfo));
+    currentRecord += sizeof(MKWServer::ReplayRaceInfo);
+
+    // Records from here on currently have the same layout as vanilla. We can safely call
+    // applyReplayRecord() because of this. We'll have to manually write records once this deviates
+    // from vanilla.
+    applyReplayRecord(aid, static_cast<u8>(RecordType::RaceMode), currentRecord,
+            sizeof(MKWServer::ReplayRaceMode));
+    currentRecord += sizeof(MKWServer::ReplayRaceMode);
+
+    u32 raceDataRecordLen = sizeof(MKWServer::ReplayRaceData) * localPlayerCount;
+    applyReplayRecord(aid, static_cast<u8>(RecordType::RaceData), currentRecord, raceDataRecordLen);
+    currentRecord += raceDataRecordLen;
+
+    u32 itemRecordLen = sizeof(MKWServer::ReplayItem) * localPlayerCount;
+    applyReplayRecord(aid, static_cast<u8>(RecordType::Item), currentRecord, itemRecordLen);
+    currentRecord += itemRecordLen;
+
+    applyReplayRecord(aid, static_cast<u8>(RecordType::Event), currentRecord, header.eventLength);
 }
 
 void NetManager::updateAddedFriendsCallback(void *r3, void *r4, void *r5) {

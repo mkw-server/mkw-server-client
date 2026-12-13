@@ -156,6 +156,14 @@ public:
     // additional logic for replays.
     void applyRacePacket(u8 aid, u8 *packet, u32 size);
 
+private:
+    void applyReplayRecord(u8 aid, u8 recordIdx, void *record, u32 size);
+
+public:
+    // Added
+    // Processes the trimmed down replay race packets.
+    void applyReplayRacePacket(u8 aid, u8 *packet, u32 len);
+
     // 0x80656920
     // This is called by an NWC24 function to tell the game that it has
     // disconnected, trying to call this at the wrong time appears to make the
