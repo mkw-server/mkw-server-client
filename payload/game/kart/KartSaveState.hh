@@ -7,11 +7,11 @@
 #pragma once
 
 #include "KartBoost.hh"
+#include "KartDynamics.hh"
 #include "KartItem.hh"
 #include "KartMove.hh"
 #include "KartObjectManager.hh"
 #include "KartTire.hh"
-#include "VehiclePhysics.hh"
 
 namespace Kart {
 
@@ -35,13 +35,13 @@ struct MinifiedWheelPhysics {
 
 class KartSaveState {
 public:
-    KartSaveState(KartAccessor accessor, VehiclePhysics *physics, KartItem *item);
+    KartSaveState(KartAccessor accessor, KartDynamics *dynamics, KartItem *item);
 
-    void save(KartAccessor accessor, VehiclePhysics *physics, KartItem *item);
-    void reload(KartAccessor accessor, VehiclePhysics *physics, KartItem *item);
+    void save(KartAccessor accessor, KartDynamics *dynamics, KartItem *item);
+    void reload(KartAccessor accessor, KartDynamics *dynamics, KartItem *item);
 
 private:
-    // VehiclePhysics
+    // KartDynamics
     Vec3 m_externalVel;
     Vec3 m_internalVel;
     bool m_inBullet;

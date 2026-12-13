@@ -31,22 +31,22 @@ void SaveStateManager::DestroyInstance() {
 auto SaveStateManager::GetKartState() {
     auto kartObjectManager = Kart::KartObjectManager::Instance();
     auto kartObject = kartObjectManager->object(0);
-    auto physics = kartObject->getVehiclePhysics();
+    auto dynamics = kartObject->getKartDynamics();
 
     auto item = Item::ItemDirector::Instance()->getKartItem();
 
-    return std::make_tuple(kartObject->m_accessor, physics, item);
+    return std::make_tuple(kartObject->m_accessor, dynamics, item);
 }
 
 void SaveStateManager::save() {
-    auto [accessor, physics, item] = GetKartState();
-    m_kartSaveState.emplace(accessor, physics, item);
+    auto [accessor, dynamics, item] = GetKartState();
+    m_kartSaveState.emplace(accessor, dynamics, item);
 }
 
 void SaveStateManager::reload() {
     if (m_kartSaveState.has_value()) {
-        auto [accessor, physics, item] = GetKartState();
-        (*m_kartSaveState).reload(accessor, physics, item);
+        auto [accessor, dynamics, item] = GetKartState();
+        (*m_kartSaveState).reload(accessor, dynamics, item);
     } else {
         SP_LOG("SaveStateManager: Reload requested without save!");
     }

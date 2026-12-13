@@ -61,7 +61,7 @@ void RaceScene::recordFrame() {
                              ->padProxy()
                              ->currentRaceInputState()
                              .inputBitfield();
-        Vec3 pos = *kartObjectManager->object(playerId)->getVehiclePhysics()->pos();
+        Vec3 pos = *kartObjectManager->object(playerId)->getKartDynamics()->pos();
         players[i] = MKWServer::RaceFramePlayer(inputs, pos);
     }
     raceManager->recordFrame(sysRaceManager->countdownTimer(), players, count);
@@ -132,7 +132,7 @@ void RaceScene::checkForReplayDesyncs() {
     const auto &recorded = frame->pos;
     auto *actual = Kart::KartObjectManager::Instance()
                            ->object(g_playerIdToReplay)
-                           ->getVehiclePhysics()
+                           ->getKartDynamics()
                            ->pos();
     if (actual->x != recorded[0] || actual->y != recorded[1] || actual->z != recorded[2]) {
         auto *netManager = Net::NetManager::Instance();

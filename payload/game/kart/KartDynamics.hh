@@ -5,7 +5,7 @@
 
 namespace Kart {
 
-class VehiclePhysics {
+class KartDynamics {
     friend class KartObjectProxy;
     friend class KartRollback;
     friend class KartSaveState;
@@ -33,6 +33,6 @@ private:
     bool m_inBullet;
     u8 _175[0x1b4 - 0x175];
 };
-static_assert(sizeof(VehiclePhysics) == 0x1b4);
+static_assert(sizeof(KartDynamics) == 0x1b4);
 
 } // namespace Kart

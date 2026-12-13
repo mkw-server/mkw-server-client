@@ -6,16 +6,16 @@
 
 namespace Kart {
 
-KartSaveState::KartSaveState(KartAccessor accessor, VehiclePhysics *physics, KartItem *item) {
-    save(accessor, physics, item);
+KartSaveState::KartSaveState(KartAccessor accessor, KartDynamics *dynamics, KartItem *item) {
+    save(accessor, dynamics, item);
 }
 
-void KartSaveState::save(KartAccessor accessor, VehiclePhysics *physics, KartItem *item) {
-    m_externalVel = physics->m_externalVel;
-    m_internalVel = physics->m_internalVel;
-    m_inBullet = physics->m_inBullet;
-    m_mainRot = physics->m_mainRot;
-    m_pos = physics->m_pos;
+void KartSaveState::save(KartAccessor accessor, KartDynamics *dynamics, KartItem *item) {
+    m_externalVel = dynamics->m_externalVel;
+    m_internalVel = dynamics->m_internalVel;
+    m_inBullet = dynamics->m_inBullet;
+    m_mainRot = dynamics->m_mainRot;
+    m_pos = dynamics->m_pos;
 
     m_internalSpeed = accessor.move->m_internalSpeed;
     m_boostState.m_types = accessor.move->m_boost.m_types;
@@ -37,11 +37,11 @@ void KartSaveState::save(KartAccessor accessor, VehiclePhysics *physics, KartIte
     }
 }
 
-void KartSaveState::reload(KartAccessor accessor, VehiclePhysics *physics, KartItem *item) {
-    physics->m_externalVel = m_externalVel;
-    physics->m_internalVel = m_internalVel;
-    physics->m_mainRot = m_mainRot;
-    physics->m_pos = m_pos;
+void KartSaveState::reload(KartAccessor accessor, KartDynamics *dynamics, KartItem *item) {
+    dynamics->m_externalVel = m_externalVel;
+    dynamics->m_internalVel = m_internalVel;
+    dynamics->m_mainRot = m_mainRot;
+    dynamics->m_pos = m_pos;
 
     accessor.move->m_internalSpeed = m_internalSpeed;
     accessor.move->m_boost.m_types = m_boostState.m_types;
@@ -62,9 +62,9 @@ void KartSaveState::reload(KartAccessor accessor, VehiclePhysics *physics, KartI
         accessor.tire[i]->m_wheelPhysics->m_lastPosDiff = m_wheelPhysics[i].m_lastPosDiff;
     }
 
-    if (physics->m_inBullet && !m_inBullet) {
+    if (dynamics->m_inBullet && !m_inBullet) {
         accessor.bullet->cancelBullet();
-    } else if (!physics->m_inBullet && m_inBullet) {
+    } else if (!dynamics->m_inBullet && m_inBullet) {
         accessor.bullet->activateBullet(0xFF);
     }
 }

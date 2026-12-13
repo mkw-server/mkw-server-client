@@ -1,13 +1,13 @@
 #include "KartObjectProxy.hh"
 
 #include "game/kart/KartCollide.hh"
+#include "game/kart/KartDynamics.hh"
 #include "game/kart/KartMove.hh"
-#include "game/kart/VehiclePhysics.hh"
 
 namespace Kart {
 
 const Quat *KartObjectProxy::getMainRot() const {
-    return &getVehiclePhysics()->m_mainRot;
+    return &getKartDynamics()->m_mainRot;
 }
 
 KartState *KartObjectProxy::getKartState() {

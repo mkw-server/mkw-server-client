@@ -23,7 +23,7 @@ class KartState;
 class KartSub;
 class KartSus;
 class KartTire;
-class VehiclePhysics;
+class KartDynamics;
 
 struct KartAccessor {
     KartSettings *settings;
@@ -54,8 +54,8 @@ public:
     KartState *getKartState();
     Race::Driver *getDriver();
     Sound::KartSound *getKartSound();
-    const VehiclePhysics *getVehiclePhysics() const;
-    VehiclePhysics *getVehiclePhysics();
+    const KartDynamics *getKartDynamics() const;
+    KartDynamics *getKartDynamics();
     bool isCPU() const;
     bool isGhost() const;
     KartMove *getKartMove();
