@@ -18,6 +18,12 @@ public:
     // Added. sets m_readyAcked
     void setAckReady();
 
+    // Added.
+    // In a live race, members get updated during the intro based off the received packets.
+    // In replays, packets aren't tracked during the intro, so these members aren't properly
+    // updated. This sets them when the countdown starts so replays match the live race.
+    void onReplayCountdownStart();
+
     static RaceHandler *Instance() {
         return s_instance;
     }

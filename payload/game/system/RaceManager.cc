@@ -2,6 +2,7 @@
 
 #include "game/item/ItemDirector.hh"
 #include "game/net/NetManager.hh"
+#include "game/net/RaceHandler.hh"
 #include "game/system/RaceConfig.hh"
 
 #include <sp/SaveStateManager.hh>
@@ -90,6 +91,7 @@ void RaceManager::updateReplay() {
     // TODO: Don't update physics before the countdown and start the replay instantly.
     if (m_introTimer == introWaitTime) {
         m_canCountdownStart = true;
+        Net::RaceHandler::Instance()->onReplayCountdownStart();
     }
 
     auto *playerPad = System::InputManager::Instance()->playerProxy(g_localPlayerIdToReplay);
