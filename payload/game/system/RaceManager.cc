@@ -121,7 +121,7 @@ void RaceManager::updateReplay() {
 
         u8 buffer[MAX_RACE_PACKET_SIZE];
         memcpy(buffer, packet, size);
-        netManager->applyRacePacket(aid, buffer, size);
+        netManager->applyReplayRacePacket(aid, buffer, size);
     }
 }
 
