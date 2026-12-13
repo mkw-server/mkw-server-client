@@ -71,6 +71,10 @@ bool NetManager::aidInUse(u8 aid) const {
     return currentMMInfo().availableAids.on(aid);
 }
 
+u32 NetManager::availableAids() const {
+    return currentMMInfo().availableAids.field();
+}
+
 bool NetManager::canSendToAid(u8 aid) const {
     return aidInUse(aid) && aid != myAid();
 }

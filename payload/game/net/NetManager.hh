@@ -72,6 +72,8 @@ private:
     bool aidInUse(u8 aid) const;
 
 public:
+    u32 availableAids() const;
+
     // check that the aid isn't ours and the aid is in the room before sending a race packet
     bool canSendToAid(u8 aid) const;
 

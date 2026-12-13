@@ -17,6 +17,13 @@ void RaceHandler::setAckReady() {
     m_readyAcked = true;
 }
 
+void RaceHandler::onReplayCountdownStart() {
+    // These members are set to get ItemHandler::update(), EventHandler::update(), and
+    // processLagFrames() to run in updateAsRacer(). They won't get called otherwise.
+    m_aidsLoadedIntoRace = NetManager::Instance()->availableAids();
+    m_introCameraCountdown = 0;
+}
+
 void RaceHandler::init() {
     REPLACED(init)();
 
