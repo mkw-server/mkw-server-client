@@ -72,6 +72,8 @@ private:
     bool aidInUse(u8 aid) const;
 
 public:
+    u32 availableAids() const;
+
     // check that the aid isn't ours and the aid is in the room before sending a race packet
     bool canSendToAid(u8 aid) const;
 
@@ -153,6 +155,14 @@ public:
     // This is functionally the same as the base game's processRacePacket() but has some
     // additional logic for replays.
     void applyRacePacket(u8 aid, u8 *packet, u32 size);
+
+private:
+    void applyReplayRecord(u8 aid, u8 recordIdx, void *record, u32 size);
+
+public:
+    // Added
+    // Processes the trimmed down replay race packets.
+    void applyReplayRacePacket(u8 aid, u8 *packet, u32 len);
 
     // 0x80656920
     // This is called by an NWC24 function to tell the game that it has
