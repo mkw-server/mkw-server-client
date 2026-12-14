@@ -1,5 +1,7 @@
 #include "ReplayFile.hh"
 
+#include "sp/net/mkw_server/race_verification/ReplayRacePacketRecords.hh"
+
 extern "C" {
 #include <revolution.h>
 }
@@ -37,6 +39,7 @@ ReplayFile::~ReplayFile() {
 void ReplayFile::clear() {
     m_currentOffset = 0;
     m_header = {};
+    m_raceModeLen = 0;
 
     for (u8 aid = 0; aid < 12; aid++) {
         m_aidRecords[aid] = {};
@@ -97,6 +100,14 @@ bool ReplayFile::open(const wchar_t *path, char *err) {
 
     if (m_header.version != ReplayFileVersion) {
         return fail(err, "Replay version %d, expected %d", m_header.version, ReplayFileVersion);
+    }
+
+    if (IsVS(m_header.gameMode)) {
+        m_raceModeLen = sizeof(ReplayRaceModeVS);
+    } else if (IsBattle(m_header.gameMode)) {
+        m_raceModeLen = sizeof(ReplayRaceModeBattle);
+    } else {
+        return fail(err, "Bad gameMode %d", static_cast<u32>(m_header.gameMode));
     }
 
     if (m_header.aidCount > 12 || m_header.playerCount > 12) {

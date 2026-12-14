@@ -445,7 +445,8 @@ void NetManager::applyReplayRacePacket(u8 aid, u8 *packet, u32 len) {
         return;
     }
 
-    auto &aidRecord = MKWServer::ReplayFile::Instance()->aidRecord(aid);
+    auto *replayFile = MKWServer::ReplayFile::Instance();
+    auto &aidRecord = replayFile->aidRecord(aid);
     if (aidRecord.aid == 0xff) { // Aid doesn't exist
         SP_LOG("aid %d doesn't have aidRecord()", aid);
         return;
@@ -454,7 +455,9 @@ void NetManager::applyReplayRacePacket(u8 aid, u8 *packet, u32 len) {
 
     MKWServer::ReplayRacePacketHeader header;
     memcpy(&header, packet, sizeof(MKWServer::ReplayRacePacketHeader));
-    u32 calcLen = MKWServer::FixedLen(localPlayerCount) + header.eventLength;
+
+    u32 raceModeLen = replayFile->raceModeLen();
+    u32 calcLen = MKWServer::FixedLen(localPlayerCount, raceModeLen) + header.eventLength;
     if (calcLen != len) {
         SP_LOG("aid %d packet len mismatch (calcLen %d != len %d)", aid, calcLen, len);
         return;
@@ -470,13 +473,12 @@ void NetManager::applyReplayRacePacket(u8 aid, u8 *packet, u32 len) {
     applyReplayRecord(aid, static_cast<u8>(RecordType::RaceInfo), &raceInfo, sizeof(raceInfo));
     currentRecord += sizeof(MKWServer::ReplayRaceInfo);
 
+    applyReplayRecord(aid, static_cast<u8>(RecordType::RaceMode), currentRecord, raceModeLen);
+    currentRecord += raceModeLen;
+
     // Records from here on currently have the same layout as vanilla. We can safely call
     // applyReplayRecord() because of this. We'll have to manually write records once this deviates
     // from vanilla.
-    applyReplayRecord(aid, static_cast<u8>(RecordType::RaceMode), currentRecord,
-            sizeof(MKWServer::ReplayRaceMode));
-    currentRecord += sizeof(MKWServer::ReplayRaceMode);
-
     u32 raceDataRecordLen = sizeof(MKWServer::ReplayRaceData) * localPlayerCount;
     applyReplayRecord(aid, static_cast<u8>(RecordType::RaceData), currentRecord, raceDataRecordLen);
     currentRecord += raceDataRecordLen;

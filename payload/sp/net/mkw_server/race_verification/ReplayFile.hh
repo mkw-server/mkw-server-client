@@ -149,6 +149,10 @@ public:
 
     const RaceFramePlayer *raceFrame(u8 playerId, u16 time) const;
 
+    u32 raceModeLen() const {
+        return m_raceModeLen;
+    }
+
     static void CreateInstance();
 
     static void DestroyInstance();
@@ -167,6 +171,8 @@ private:
     AidRecvInfo m_aidRecvInfo[12];
     RaceFramePlayer *m_raceFrames[12] = {};
     RacePackets m_racePackets[12];
+
+    u32 m_raceModeLen;
 
     static ReplayFile *s_instance;
 };
