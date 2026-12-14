@@ -223,6 +223,28 @@ enum class GameMode {
     Awards = 11,
 };
 
+constexpr bool IsVS(GameMode gameMode) {
+    switch (gameMode) {
+    case GameMode::OfflineVS:
+    case GameMode::OnlinePrivateVS:
+    case GameMode::OnlinePublicVS:
+        return true;
+    default:
+        return false;
+    }
+}
+
+constexpr bool IsBattle(GameMode gameMode) {
+    switch (gameMode) {
+    case GameMode::OfflineBT:
+    case GameMode::OnlinePublicBT:
+    case GameMode::OnlinePrivateBT:
+        return true;
+    default:
+        return false;
+    }
+}
+
 enum class BattleType {
     BalloonBattle = 0,
     CoinRunners = 1,
