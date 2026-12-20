@@ -58,7 +58,7 @@ public:
     }
 
 private:
-    void resendFrames();
+    void resendFrames(u16 time);
     RaceFrame *getFrame(u16 time);
     s32 findFrame(u16 time);
     RaceFrame makeFrame(u16 time);
@@ -67,10 +67,6 @@ private:
 
     // Race frames sent but waiting to be acked by mkw-server.
     SP::CircularBuffer<RaceFrame, FrameBufferSize> m_raceFrames;
-
-    // Number of frames since the countdown started (RaceManager::m_countdownTimer).
-    // Sends mkw-server a frame when updated.
-    u32 m_time;
 
     TimeSendInfo m_introWaitTime;
     TimeSendInfo m_finishTime;
