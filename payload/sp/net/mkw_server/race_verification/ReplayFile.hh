@@ -149,8 +149,8 @@ public:
 
     const RaceFramePlayer *raceFrame(u8 playerId, u16 time) const;
 
-    u32 raceModeLen() const {
-        return m_raceModeLen;
+    u32 aidRaceModeLen(u8 aid) const {
+        return m_aidRaceModeLen[aid];
     }
 
     static void CreateInstance();
@@ -172,7 +172,7 @@ private:
     RaceFramePlayer *m_raceFrames[12] = {};
     RacePackets m_racePackets[12];
 
-    u32 m_raceModeLen;
+    u32 m_aidRaceModeLen[12];
 
     static ReplayFile *s_instance;
 };

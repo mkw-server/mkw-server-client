@@ -2,6 +2,8 @@
 
 #include <Common.hh>
 
+#include <game/util/Registry.hh>
+
 namespace MKWServer {
 
 // This file contains all constant length records used in replay race packets. The goal is to make
@@ -19,6 +21,10 @@ struct ReplayRaceInfo {
     u16 time;
 };
 
+// Length of race mode for VS races depending on the number of local players per aid.
+constexpr u32 ReplayRaceModeVSOnePlayerLen = 0xa;
+constexpr u32 ReplayRaceModeVSTwoPlayerLen = 0xf;
+
 struct __attribute__((packed)) ReplayRaceModeVS {
     u16 hasFinishTime : 13;
     u16 confirmedFinished : 13;
@@ -29,18 +35,33 @@ struct __attribute__((packed)) ReplayRaceModeVS {
     u8 p1FinishTimeSeconds : 6;
     u16 p1FinishTimeMS : 10;
     u16 p1PlayersAhead : 13;
-    // TODO: Look into trimming the player2 fields off if localPlayerCount is one.
     u8 p2PlayerId : 4;
     u8 p2FinishTimeMinutes : 6;
     u8 p2FinishTimeSeconds : 6;
     u16 p2FinishTimeMS : 10;
     u16 p2PlayersAhead : 13;
 };
+static_assert(sizeof(ReplayRaceModeVS) == ReplayRaceModeVSTwoPlayerLen);
 
 // TODO: Trim battle record length.
 struct ReplayRaceModeBattle {
     u8 _00[0x28 - 0x00];
 };
+
+constexpr u32 CalcRaceModeLen(Registry::GameMode gameMode, u8 localPlayerCount) {
+    if (Registry::IsBattle(gameMode)) {
+        return sizeof(ReplayRaceModeBattle);
+    }
+
+    // Assumes the gamemode is VS
+    if (localPlayerCount == 2) {
+        return ReplayRaceModeVSTwoPlayerLen;
+    } else if (localPlayerCount == 1) {
+        return ReplayRaceModeVSOnePlayerLen;
+    }
+    // invalid
+    return 0;
+}
 
 // TODO: Trim.
 // One or two exist depending on the local player count.
