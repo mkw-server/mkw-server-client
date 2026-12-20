@@ -117,29 +117,30 @@ void RaceScene::checkForReplayDesyncs() {
         return;
     }
 
-    auto frame = replay->raceFrame(g_playerIdToReplay, time);
-    if (!frame) {
-        return;
-    }
+    u8 localPlayerCount = System::RaceConfig::Instance()->raceScenario().localPlayerCount;
+    for (u8 i = 0; i < localPlayerCount; i++) {
+        u8 playerId = replay->localPlayersPlayerId(g_aidToReplay, i);
+        auto *pad = System::InputManager::Instance()->playerProxy(i);
+        u16 inputs = pad->currentRaceInputState().inputBitfield();
 
-    auto *pad = System::InputManager::Instance()->playerProxy(g_localPlayerIdToReplay);
-    u16 inputs = pad->currentRaceInputState().inputBitfield();
-    if (inputs != frame->inputs) {
-        // Just log desyncs for now.
-        SP_LOG("input mismatch %d: actual 0x%x recorded 0x%x", time, inputs, frame->inputs);
-    }
+        auto frame = replay->raceFrame(playerId, time);
+        if (!frame) {
+            continue;
+        }
 
-    const auto &recorded = frame->pos;
-    auto *actual = Kart::KartObjectManager::Instance()
-                           ->object(g_playerIdToReplay)
-                           ->getKartDynamics()
-                           ->pos();
-    if (actual->x != recorded[0] || actual->y != recorded[1] || actual->z != recorded[2]) {
-        auto *netManager = Net::NetManager::Instance();
+        if (inputs != frame->inputs) {
+            // Just log desyncs for now.
+            SP_LOG("player %d input mismatch %d: actual 0x%x recorded 0x%x", playerId, time, inputs,
+                    frame->inputs);
+        }
 
-        SP_LOG("myAid %d desync %d: actual {%f, %f, %f} - recorded {%f, %f, %f}",
-                netManager->myAid(), time, actual->x, actual->y, actual->z, recorded[0],
-                recorded[1], recorded[2]);
+        const auto &recorded = frame->pos;
+        auto *actual =
+                Kart::KartObjectManager::Instance()->object(playerId)->getKartDynamics()->pos();
+        if (actual->x != recorded[0] || actual->y != recorded[1] || actual->z != recorded[2]) {
+            SP_LOG("player %d desync %d: actual {%f, %f, %f} - recorded {%f, %f, %f}", playerId,
+                    time, actual->x, actual->y, actual->z, recorded[0], recorded[1], recorded[2]);
+        }
     }
 }
 

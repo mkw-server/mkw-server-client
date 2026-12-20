@@ -63,19 +63,14 @@ const RaceInputState &PadProxy::currentRaceInputState() const {
     return m_currentRaceInputState;
 }
 
-void PadProxy::setInputStateFromReplayFile(u16 time) {
+void PadProxy::setInputStateFromReplayFile(u8 playerId, u16 time) {
     auto *inputManager = System::InputManager::Instance();
     auto *replay = MKWServer::ReplayFile::Instance();
     if (!inputManager || !replay) {
         return;
     }
 
-    // TODO: Support local-multiplayer.
-    if (m_pad != inputManager->playerProxy(g_localPlayerIdToReplay)->pad()) {
-        return;
-    }
-
-    auto frame = replay->raceFrame(g_playerIdToReplay, time);
+    auto frame = replay->raceFrame(playerId, time);
     if (!frame) {
         return;
     }
@@ -108,11 +103,6 @@ PlayerPadProxy *InputManager::playerProxy(u32 i) {
     assert(i <= 3);
 
     return &m_playerProxies[i];
-}
-
-void InputManager::setLocalPlayerDriftType(Registry::DriftType driftType) {
-    // TODO: Local multiplayer support.
-    m_playerProxies[g_localPlayerIdToReplay].setDriftType(driftType);
 }
 
 } // namespace System

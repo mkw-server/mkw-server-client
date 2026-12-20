@@ -8,8 +8,7 @@
 #include <array>
 
 // Place-holder.
-inline constexpr u8 g_playerIdToReplay = 0;
-inline constexpr u8 g_localPlayerIdToReplay = 0;
+inline constexpr u8 g_aidToReplay = 0;
 
 namespace System {
 
@@ -73,6 +72,9 @@ public:
 
     // Sets up mkw-server replays from the replay file.
     void initReplay();
+
+    // Gives each local player its own pad and sets its drift type. Must run after initRace().
+    void setReplayDriftType();
 
     static RaceConfig *Instance();
 
