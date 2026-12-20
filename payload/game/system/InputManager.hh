@@ -161,7 +161,7 @@ public:
     virtual void vf_1c();
     virtual void vf_20();
 
-    void setInputStateFromReplayFile(u16 time);
+    void setInputStateFromReplayFile(u8 playerId, u16 time);
 
     void setDriftType(Registry::DriftType driftType);
 

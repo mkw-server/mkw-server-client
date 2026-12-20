@@ -94,8 +94,12 @@ void RaceManager::updateReplay() {
         Net::RaceHandler::Instance()->onReplayCountdownStart();
     }
 
-    auto *playerPad = System::InputManager::Instance()->playerProxy(g_localPlayerIdToReplay);
-    playerPad->setInputStateFromReplayFile(m_countdownTimer);
+    u8 localPlayerCount = System::RaceConfig::Instance()->raceScenario().localPlayerCount;
+    for (u8 i = 0; i < localPlayerCount; i++) {
+        auto *playerPad = System::InputManager::Instance()->playerProxy(i);
+        u8 playerId = replay->localPlayersPlayerId(g_aidToReplay, i);
+        playerPad->setInputStateFromReplayFile(playerId, m_countdownTimer);
+    }
 
     if (!isRaceOngoing()) {
         return;
