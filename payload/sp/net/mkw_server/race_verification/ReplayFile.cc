@@ -39,7 +39,6 @@ ReplayFile::~ReplayFile() {
 void ReplayFile::clear() {
     m_currentOffset = 0;
     m_header = {};
-    m_raceModeLen = 0;
 
     for (u8 aid = 0; aid < 12; aid++) {
         m_aidRecords[aid] = {};
@@ -58,6 +57,7 @@ void ReplayFile::clear() {
         delete[] racePackets.offsets;
         delete[] racePackets.data;
         racePackets = RacePackets{};
+        m_aidRaceModeLen[aid] = 0;
     }
 
     for (u8 playerId = 0; playerId < 12; playerId++) {
@@ -102,14 +102,6 @@ bool ReplayFile::open(const wchar_t *path, char *err) {
         return fail(err, "Replay version %d, expected %d", m_header.version, ReplayFileVersion);
     }
 
-    if (IsVS(m_header.gameMode)) {
-        m_raceModeLen = sizeof(ReplayRaceModeVS);
-    } else if (IsBattle(m_header.gameMode)) {
-        m_raceModeLen = sizeof(ReplayRaceModeBattle);
-    } else {
-        return fail(err, "Bad gameMode %d", static_cast<u32>(m_header.gameMode));
-    }
-
     if (m_header.aidCount > 12 || m_header.playerCount > 12) {
         return fail(err, "Bad header counts: aidCount %d, playerCount %d", m_header.aidCount,
                 m_header.playerCount);
@@ -123,6 +115,12 @@ bool ReplayFile::open(const wchar_t *path, char *err) {
         }
         if (!isIdValid(a.aid)) {
             return fail(err, "Bad AidRecord: aid %d", a.aid);
+        }
+
+        m_aidRaceModeLen[a.aid] = CalcRaceModeLen(m_header.gameMode, a.localPlayerCount);
+        if (m_aidRaceModeLen[a.aid] == 0) {
+            return fail(err, "aid %d: bad gameMode %d or localPlayerCount %d", a.aid,
+                    static_cast<u32>(m_header.gameMode), a.localPlayerCount);
         }
 
         m_aidRecords[a.aid] = a;

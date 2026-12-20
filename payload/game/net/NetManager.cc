@@ -456,7 +456,7 @@ void NetManager::applyReplayRacePacket(u8 aid, u8 *packet, u32 len) {
     MKWServer::ReplayRacePacketHeader header;
     memcpy(&header, packet, sizeof(MKWServer::ReplayRacePacketHeader));
 
-    u32 raceModeLen = replayFile->raceModeLen();
+    u32 raceModeLen = replayFile->aidRaceModeLen(aid);
     u32 calcLen = MKWServer::FixedLen(localPlayerCount, raceModeLen) + header.eventLength;
     if (calcLen != len) {
         SP_LOG("aid %d packet len mismatch (calcLen %d != len %d)", aid, calcLen, len);
