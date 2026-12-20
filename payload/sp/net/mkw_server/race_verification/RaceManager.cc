@@ -19,7 +19,7 @@ RaceManager *RaceManager::s_instance = nullptr;
 bool RaceManager::recordFrame(u16 time, const RaceFramePlayer *players, u8 playerCount) {
     OSLockMutex(&m_framesMutex);
 
-    resendFrames();
+    resendFrames(time);
 
     if (findFrame(time) >= 0 || !m_raceFrames.push_back(RaceFrame(time))) {
         OSUnlockMutex(&m_framesMutex);
@@ -166,15 +166,15 @@ void RaceManager::DestroyInstance() {
     s_instance = nullptr;
 }
 
-void RaceManager::resendFrames() {
+void RaceManager::resendFrames(u16 time) {
     OSLockMutex(&m_framesMutex);
     for (u32 i = 0; i < m_raceFrames.count(); i++) {
         auto raceFrame = m_raceFrames[i];
 
-        u16 timeSinceSend = m_time - raceFrame->time;
+        u16 timeSinceSend = time - raceFrame->time;
         // Start resending after 2 seconds, every half second.
         // TODO: Figure out what numbers/logic is good here.
-        if (timeSinceSend > 30 && timeSinceSend % 10 == 0) {
+        if (timeSinceSend > 120 && timeSinceSend % 30 == 0) {
             if (!MKWServer::sendRaceFrame(raceFrame, raceFrameSize())) {
                 SP_LOG("RaceFrame %d failed to resend!", raceFrame->time);
             }
