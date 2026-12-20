@@ -58,6 +58,8 @@ void ReplayFile::clear() {
         delete[] racePackets.data;
         racePackets = RacePackets{};
         m_aidRaceModeLen[aid] = 0;
+        m_localPlayersPlayerIds[aid][0] = -1;
+        m_localPlayersPlayerIds[aid][1] = -1;
     }
 
     for (u8 playerId = 0; playerId < 12; playerId++) {
@@ -168,10 +170,36 @@ bool ReplayFile::open(const wchar_t *path, char *err) {
         }
 
         m_playerRecords[playerId] = p;
+        auto &localIds = m_localPlayersPlayerIds[aid];
+        if (localIds[0] < 0) {
+            localIds[0] = playerId;
+        } else if (localIds[1] < 0) {
+            localIds[1] = playerId;
+            if (localIds[1] < localIds[0]) {
+                s8 tmp = localIds[0];
+                localIds[0] = localIds[1];
+                localIds[1] = tmp;
+            }
+        } else {
+            return fail(err, "aid %d has more than 2 players", aid);
+        }
+
         u16 n = m_aidRecords[aid].finishTime;
         m_raceFrames[playerId] = new RaceFramePlayer[n];
         if (!read(handle, m_raceFrames[playerId], n * sizeof(RaceFramePlayer), "raceFrames", err)) {
             return false;
+        }
+    }
+
+    for (u8 aid = 0; aid < 12; aid++) {
+        if (m_aidRecords[aid].aid == 0xff) {
+            continue;
+        }
+
+        u8 count = (m_localPlayersPlayerIds[aid][0] >= 0) + (m_localPlayersPlayerIds[aid][1] >= 0);
+        if (count != m_aidRecords[aid].localPlayerCount) {
+            return fail(err, "aid %d has %d player records but localPlayerCount %d", aid, count,
+                    m_aidRecords[aid].localPlayerCount);
         }
     }
 

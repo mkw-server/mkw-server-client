@@ -153,6 +153,13 @@ public:
         return m_aidRaceModeLen[aid];
     }
 
+    s8 localPlayersPlayerId(u8 aid, u8 localPlayerId) const {
+        if (aid >= 12 || localPlayerId >= 2) {
+            return -1;
+        }
+        return m_localPlayersPlayerIds[aid][localPlayerId];
+    }
+
     static void CreateInstance();
 
     static void DestroyInstance();
@@ -173,6 +180,7 @@ private:
     RacePackets m_racePackets[12];
 
     u32 m_aidRaceModeLen[12];
+    s8 m_localPlayersPlayerIds[12][2];
 
     static ReplayFile *s_instance;
 };

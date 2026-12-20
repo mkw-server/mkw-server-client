@@ -161,12 +161,16 @@ public:
     virtual void vf_1c();
     virtual void vf_20();
 
-    void setInputStateFromReplayFile(u16 time);
+    void setInputStateFromReplayFile(u8 playerId, u16 time);
 
     void setDriftType(Registry::DriftType driftType);
 
     const RaceInputState &currentRaceInputState() const;
     Pad *pad() const;
+
+    void setPad(Pad *pad) {
+        m_pad = pad;
+    }
 
     Registry::DriftType driftType() const {
         return m_driftType;
@@ -207,6 +211,11 @@ public:
     void setLocalPlayerDriftType(Registry::DriftType driftType);
 
     PlayerPadProxy *playerProxy(u32 i);
+
+    GCPad *gcPad(u32 i) {
+        assert(i <= 3);
+        return &m_gcPads[i];
+    }
 
     static InputManager *Instance() {
         return s_instance;

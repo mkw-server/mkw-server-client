@@ -31,12 +31,25 @@ void RaceConfig::initRace() {
     }
 
     REPLACED(initRace)();
+
+    // Must run after initRace(), which points every local player's pad at the same dummy pad. If
+    // the pads were set before, initRace() would overwrite them and the local players would end
+    // up sharing one drift type again.
+    if (g_isInReplayMode) {
+        setReplayDriftType();
+    }
 }
 
 void RaceConfig::initReplay() {
     auto *replayFile = MKWServer::ReplayFile::Instance();
     if (!replayFile) {
         SP_LOG("replayFile is nullptr!");
+        return;
+    }
+
+    auto &aidRecord = replayFile->aidRecord(g_aidToReplay);
+    if (aidRecord.aid == 0xff) {
+        SP_LOG("aid %d isn't in the replay file", g_aidToReplay);
         return;
     }
 
@@ -49,30 +62,20 @@ void RaceConfig::initReplay() {
     m_menuScenario.modeFlags = header.modeFlags;
     m_menuScenario.seed1 = header.seed1;
 
-    u8 myAid = 0xff;
+    m_menuScenario.localPlayerCount = aidRecord.localPlayerCount;
+    m_menuScenario.hudCount = aidRecord.localPlayerCount;
+    m_menuScenario.seed2 = aidRecord.aidConfig.seed2;
+
     for (u8 playerId = 0; playerId < 12; playerId++) {
         auto &playerRecord = replayFile->playerRecord(playerId);
         auto &player = m_menuScenario.players.at(playerId);
-        u8 currPlayerId = playerRecord.playerId;
-        if (currPlayerId == 0xff) {
+        if (playerRecord.playerId == 0xff) {
             player.type = Registry::PlayerType::None;
             continue;
         }
 
-        if (currPlayerId == g_playerIdToReplay) {
-            myAid = playerRecord.aid;
-            auto &aidRecord = replayFile->aidRecord(myAid);
-            m_menuScenario.localPlayerCount = aidRecord.localPlayerCount;
-            m_menuScenario.hudCount = aidRecord.localPlayerCount;
-            m_menuScenario.seed2 = aidRecord.aidConfig.seed2;
-            // TODO: Pass in localPlayerId.
-            auto *inputManager = System::InputManager::Instance();
-            inputManager->setLocalPlayerDriftType(playerRecord.driftType);
-            player.type = Registry::PlayerType::Local;
-        } else {
-            player.type = Registry::PlayerType::Online;
-        }
-
+        player.type = playerRecord.aid == g_aidToReplay ? Registry::PlayerType::Local :
+                                                          Registry::PlayerType::Online;
         player.character = playerRecord.character;
         player.vehicle = playerRecord.vehicle;
         player.startingSpot = playerRecord.startingSpot;
@@ -82,12 +85,30 @@ void RaceConfig::initReplay() {
         player.rating = playerRecord.rating;
     }
 
-    if (myAid == 0xff) {
-        SP_LOG("Unable to find myAid for playerId %d (shouldn't happen)", g_playerIdToReplay);
+    Net::NetManager::Instance()->initReplayMMInfo(g_aidToReplay);
+}
+
+void RaceConfig::setReplayDriftType() {
+    auto *replayFile = MKWServer::ReplayFile::Instance();
+    if (!replayFile) {
         return;
     }
 
-    Net::NetManager::Instance()->initReplayMMInfo(myAid);
+    auto &aidRecord = replayFile->aidRecord(g_aidToReplay);
+    if (aidRecord.aid == 0xff) {
+        return;
+    }
+
+    auto *inputManager = System::InputManager::Instance();
+    for (u8 i = 0; i < aidRecord.localPlayerCount; i++) {
+        auto *proxy = inputManager->playerProxy(i);
+        // The drift type is stored on the pad, so each local player needs its own pad. Otherwise
+        // they'd share one and overwrite each other's drift type.
+        proxy->setPad(inputManager->gcPad(i));
+        s8 localPlayersPlayerId = replayFile->localPlayersPlayerId(g_aidToReplay, i);
+        auto driftType = replayFile->playerRecord(localPlayersPlayerId).driftType;
+        proxy->setDriftType(driftType);
+    }
 }
 
 RaceConfig *RaceConfig::Instance() {
