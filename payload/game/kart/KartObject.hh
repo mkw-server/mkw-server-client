@@ -3,6 +3,8 @@
 #include "game/kart/KartObjectProxy.hh"
 #include "game/kart/KartSub.hh"
 
+extern "C" void PlayerModel_update(void*);
+
 namespace Kart {
 
 class KartObject : public KartObjectProxy {
@@ -13,11 +15,14 @@ public:
     void REPLACED(calcLate)();
     REPLACE void calcLate();
 
+    void REPLACED(calc)();
+    REPLACE void calc();
+
 private:
     u8 _0x0c[0x10 - 0x0c];
     KartSub *m_sub;
     KartSettings *m_settings;
-    u8 _0x18[0x1c - 0x18];
+    void* m_model;
 
 public:
     KartAccessor m_accessor;

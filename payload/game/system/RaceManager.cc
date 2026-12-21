@@ -88,9 +88,7 @@ void RaceManager::updateReplay() {
     // character bobs up and down. Funnily enough, this changes the y position by a tiny amount and
     // causes the replay to desync. Replays need to wait the same amount of time as the actual race.
     // TODO: Don't update physics before the countdown and start the replay instantly.
-    if (m_introTimer == introWaitTime) {
-        m_canCountdownStart = true;
-    }
+    m_canCountdownStart = true;
 
     auto *playerPad = System::InputManager::Instance()->playerProxy(g_localPlayerIdToReplay);
     playerPad->setInputStateFromReplayFile(m_countdownTimer);
